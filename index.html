@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuadrante de turnos</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Cuadrante de turnos</h1>
+    <nav id="tabs" role="tablist">
+      <button role="tab" data-tab="cuadrante" class="active">Cuadrante</button>
+      <button role="tab" data-tab="trabajadores">Trabajadores</button>
+      <button role="tab" data-tab="ausencias">Vacaciones y bajas</button>
+      <button role="tab" data-tab="ajustes">Reglas y ajustes</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- CUADRANTE -->
+    <section id="tab-cuadrante" class="panel">
+      <div class="toolbar">
+        <label>Mes <input type="month" id="month"></label>
+        <button id="btn-generate" class="primary">Generar mes</button>
+        <button id="btn-csv">Exportar CSV</button>
+        <button id="btn-print">Imprimir</button>
+        <span id="gen-status" class="muted"></span>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div id="empty-msg" class="notice" hidden>Aún no hay cuadrante para este mes. Pulsa <b>Generar mes</b>.</div>
+      <div class="grid-wrap"><table id="grid"></table></div>
+      <p class="muted small">Pulsa en una casilla para cambiarla a mano. Los cambios se revalidan al momento; al volver a generar el mes se pierden.</p>
+
+      <h2>Avisos</h2>
+      <div id="warnings"></div>
+
+      <h2>Resumen del mes</h2>
+      <div class="table-scroll"><table id="summary" class="data"></table></div>
+    </section>
+
+    <!-- TRABAJADORES -->
+    <section id="tab-trabajadores" class="panel" hidden>
+      <div class="toolbar">
+        <button id="btn-add-worker" class="primary">Añadir trabajador</button>
+        <span class="muted">Dos trabajadores de 4 h emparejados se planifican como una sola persona (un turno de 8 h).</span>
+      </div>
+      <div class="table-scroll"><table id="workers" class="data"></table></div>
+    </section>
+
+    <!-- AUSENCIAS -->
+    <section id="tab-ausencias" class="panel" hidden>
+      <form id="absence-form" class="card form-row">
+        <label>Trabajador <select id="abs-worker" required></select></label>
+        <label>Tipo
+          <select id="abs-type"><option value="V">Vacaciones</option><option value="B">Baja / enfermedad</option></select>
+        </label>
+        <label>Desde <input type="date" id="abs-from" required></label>
+        <label>Hasta <input type="date" id="abs-to" required></label>
+        <button class="primary">Añadir</button>
+      </form>
+      <p class="muted small" id="abs-hint"></p>
+      <div class="table-scroll"><table id="absences" class="data"></table></div>
+
+      <h2>Vacaciones restantes <select id="vac-year"></select></h2>
+      <div class="table-scroll"><table id="vacations" class="data"></table></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="tab-ajustes" class="panel" hidden>
+      <div class="card">
+        <h2>Personal mínimo por turno</h2>
+        <div class="form-row">
+          <fieldset><legend>Lunes a viernes</legend>
+            <label>Mañana <input type="number" min="0" id="cov-wd-M"></label>
+            <label>Tarde <input type="number" min="0" id="cov-wd-T"></label>
+            <label>Noche <input type="number" min="0" id="cov-wd-N"></label>
+          </fieldset>
+          <fieldset><legend>Sábado y domingo</legend>
+            <label>Mañana <input type="number" min="0" id="cov-we-M"></label>
+            <label>Tarde <input type="number" min="0" id="cov-we-T"></label>
+            <label>Noche <input type="number" min="0" id="cov-we-N"></label>
+          </fieldset>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Otras reglas</h2>
+        <div class="form-row">
+          <label>Descanso mínimo entre jornadas (h) <input type="number" min="0" max="24" id="cfg-minrest">
+            <span class="small muted" style="max-width:380px">12 h es el mínimo legal. Con 8 h se permite, por ejemplo, entrar a las 15:00 tras una noche que acaba a las 7:00, o de mañana tras una tarde. Si te salen faltas de personal justo después de las noches de fin de semana, prueba con 8.</span></label>
+          <label>Ciclo de libranzas correlativas
+            <select id="cfg-cycle">
+              <option value="1">Martes a viernes: M-X → X-J → J-V → M-X… (el lunes queda para fin de semana libre, noches y turnos con lunes fijo)</option>
+              <option value="0">Lunes a viernes: L-M → M-X → X-J → J-V → L-M…</option>
+            </select></label>
+          <label class="check"><input type="checkbox" id="cfg-phase"> Si no cuadra la cobertura, permitir saltarse el orden de libranzas L-M, M-X, X-J, J-V (los días libres siguen siendo seguidos)</label>
+          <label class="check"><input type="checkbox" id="cfg-flex"> Permitir dos días libres NO seguidos cuando no haya otra forma de cubrir los turnos (con aviso). Desactivado: los días libres son siempre seguidos</label>
+          <label>Las vacaciones se cuentan en
+            <select id="cfg-vacmode"><option value="naturales">días naturales</option><option value="laborables">días laborables (L-V)</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Arranque de la rotación</h2>
+        <p class="muted small">Solo afecta a la primera semana que se genere (después la rotación continúa sola).</p>
+        <div class="form-row">
+          <label>Noches de fin de semana en la 1ª semana
+            <select id="cfg-poolstart"></select></label>
+          <label>Semanas que ya lleva de su bloque de 3
+            <select id="cfg-poolweeks"><option value="0">0 (empieza ahora)</option><option value="1">1</option><option value="2">2</option></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Datos</h2>
+        <div class="form-row">
+          <button id="btn-export">Descargar copia (JSON)</button>
+          <label class="file-btn">Cargar copia <input type="file" id="btn-import" accept="application/json" hidden></label>
+          <button id="btn-demo">Cargar datos de ejemplo</button>
+          <button id="btn-clear" class="danger">Borrar todo</button>
+        </div>
+        <p class="muted small">Todo se guarda en este navegador. Descarga una copia para llevarlo a otro equipo.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="worker-dialog">
+    <form method="dialog" id="worker-form">
+      <h2 id="wd-title">Trabajador</h2>
+      <div class="form-grid">
+        <label>Nombre <input id="w-name" required></label>
+        <label>Horas
+          <select id="w-hours"><option value="8">8 h</option><option value="4">4 h (comparte turno)</option></select></label>
+        <label id="w-pair-row">Comparte turno con <select id="w-pair"></select></label>
+        <label>Tipo de turno
+          <select id="w-fixed"><option value="">Rota (mañana / tarde)</option><option value="M">Siempre mañanas</option><option value="T">Siempre tardes</option></select></label>
+        <label>Noches
+          <select id="w-role">
+            <option value="normal">Sin noches fijas</option>
+            <option value="nochesLV">Hace las noches de lunes a viernes</option>
+            <option value="nochesFinde">Hace las noches de TODOS los fines de semana (salvo cuando le toca librar)</option>
+          </select></label>
+        <label class="check"><input type="checkbox" id="w-wknight"> Cubre noches de fin de semana (bloques de 3 semanas; o, si hay alguien con las noches de todos los fines de semana, las cubre cuando esa persona libra)</label>
+        <label class="check"><input type="checkbox" id="w-nonights"> No hace noches</label>
+        <label class="check"><input type="checkbox" id="w-nopartido"> No hace turno partido</label>
+        <label>Vacaciones al año (días) <input type="number" min="0" id="w-vac"></label>
+      </div>
+      <fieldset>
+        <legend>Días libres</legend>
+        <label class="check"><input type="checkbox" id="w-afterwk"> ¿Lunes y martes libres tras su fin de semana libre? (si no, esa semana sigue su libranza habitual)</label>
+        <label>Modo
+          <select id="w-restmode">
+            <option value="correlative">Correlativos (L-M, M-X, X-J, J-V…)</option>
+            <option value="fixed">Días fijos concretos</option>
+          </select></label>
+        <div id="w-rest-corr">
+          <label>Empieza esta semana en
+            <select id="w-reststart"><option value="">Automático</option>
+              <option value="0">Lunes-Martes</option><option value="1">Martes-Miércoles</option>
+              <option value="2">Miércoles-Jueves</option><option value="3">Jueves-Viernes</option></select></label>
+        </div>
+        <div id="w-rest-fixed" hidden>
+          <div class="days" id="w-restdays"></div>
+          <p class="small muted">Días libres si esa semana hace turno partido (opcional):</p>
+          <div class="days" id="w-restdays-p"></div>
+          <p class="small muted">En semanas con fin de semana libre se aplica siempre sábado-domingo y lunes-martes de la semana siguiente.</p>
+        </div>
+      </fieldset>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Cancelar</button>
+        <button id="w-save" class="primary" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cell-dialog">
+    <form method="dialog">
+      <h2 id="cd-title">Casilla</h2>
+      <div id="cd-options" class="cell-options"></div>
+      <div class="dialog-actions"><button value="cancel">Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <script src="js/scheduler.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

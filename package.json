@@ -1,0 +1,10 @@
+{
+  "name": "cuadrante-turnos",
+  "version": "1.0.0",
+  "description": "Generador automático del cuadrante mensual de turnos (web estática, sin dependencias)",
+  "scripts": {
+    "test": "node tests/test.js",
+    "start": "npx --yes http-server . -p 8080 -c-1"
+  },
+  "license": "MIT"
+}

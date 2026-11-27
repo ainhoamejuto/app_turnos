@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "schema": 2,
+  "workers": [
+    {
+      "id": "1",
+      "name": "Sara",
+      "hours": 4,
+      "pairWith": "2",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": false,
+      "noNights": true,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "2",
+      "name": "Ángela",
+      "hours": 4,
+      "pairWith": "1",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": false,
+      "noNights": true,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "3",
+      "name": "Ortega",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "T",
+      "role": "nochesFinde",
+      "weekendNight": false,
+      "noNights": false,
+      "noPartido": false,
+      "restMode": "fixed",
+      "restStart": "",
+      "restDays": [
+        0,
+        4
+      ],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": false
+    },
+    {
+      "id": "4",
+      "name": "Alejandro",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": true,
+      "noNights": false,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "5",
+      "name": "Lorena",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": false,
+      "noNights": true,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "6",
+      "name": "Manu",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "",
+      "role": "nochesLV",
+      "weekendNight": false,
+      "noNights": false,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "7",
+      "name": "Pablo",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": true,
+      "noNights": false,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    },
+    {
+      "id": "8",
+      "name": "Edu",
+      "hours": 8,
+      "pairWith": "",
+      "fixedShift": "",
+      "role": "normal",
+      "weekendNight": true,
+      "noNights": false,
+      "noPartido": false,
+      "restMode": "correlative",
+      "restStart": "",
+      "restDays": [],
+      "restDaysPartido": [],
+      "vacationAllowance": 30,
+      "restAfterWeekend": true
+    }
+  ],
+  "absences": [],
+  "config": {
+    "coverage": {
+      "weekday": {
+        "M": 2,
+        "T": 2,
+        "N": 1
+      },
+      "weekend": {
+        "M": 2,
+        "T": 2,
+        "N": 1
+      }
+    },
+    "minRestHours": 8,
+    "vacationMode": "naturales",
+    "cycleFrom": 1,
+    "allowPhaseShift": true,
+    "flexRest": false,
+    "poolStartKey": "",
+    "poolWeeksDone": 0
+  },
+  "calendar": {
+    "weeks": {}
+  },
+  "edits": {}
+}
