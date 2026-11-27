@@ -1,5 +1,3 @@
-.github/workflows/
-
 name: Desplegar en GitHub Pages
 
 on:
